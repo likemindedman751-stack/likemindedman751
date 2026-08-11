@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coastal Nursery Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root{
+    --ink:#1f2a1f;
+    --paper:#f7f5ef;
+    --green:#3f5d3a;
+    --green-dark:#2b4127;
+    --amber:#c98a2c;
+    --line:#d8d3c4;
+    --card:#ffffff;
+    --red:#b3261e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding-bottom:100px;
+  }
+  header{
+    background:var(--green-dark);
+    color:#fff;
+    padding:18px 16px 16px;
+    border-bottom:3px solid var(--amber);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  header h1{ margin:0; font-size:16px; font-weight:700; letter-spacing:.3px; }
+  header p{ margin:4px 0 0; font-size:12.5px; opacity:.85; letter-spacing:.2px; }
+  .wrap{max-width:900px;margin:0 auto;padding:14px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(43,65,39,0.06);
+  }
+  .card h2{
+    font-size:13px;
+    margin:0 0 10px;
+    color:#fff;
+    background:var(--green-dark);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    padding:8px 10px;
+    border-radius:6px;
+    border-left:4px solid var(--amber);
+  }
+  .card h3{
+    font-size:11.5px;
+    margin:0 0 8px;
+    color:var(--green-dark);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    border-bottom:2px solid var(--line);
+    padding-bottom:5px;
+  }
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .field{flex:1;min-width:140px;}
+  label{ display:block; font-size:10.5px; color:#5a5a4f; margin-bottom:3px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  input, select{
+    width:100%;
+    padding:8px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13.5px;
+    background:#fff;
+    color:var(--ink);
+    font-weight:600;
+  }
+  input:focus, select:focus{ outline:2px solid var(--green); outline-offset:1px; }
+
+  table.grid{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    margin-bottom:14px;
+  }
+  table.grid th{
+    background:var(--green-dark);
+    color:#fff;
+    padding:7px 6px;
+    font-size:10.5px;
+    font-weight:700;
+    text-align:center;
+    border:1px solid var(--green-dark);
+    border-bottom:2px solid var(--amber);
+  }
+  table.grid td{
+    border:1px solid var(--line);
+    padding:5px;
+    text-align:center;
+  }
+  table.grid td.particulars{
+    text-align:left;
+    font-weight:700;
+    color:var(--green-dark);
+    background:#f7f5ef;
+  }
+  table.grid input{
+    padding:6px 4px;
+    font-size:12.5px;
+    text-align:center;
+    min-width:70px;
+  }
+  .scroll-x{ overflow-x:auto; }
+  .hint{ font-size:11px; color:#7a7a6d; margin-top:4px; }
+
+  footer.bar{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:var(--card);
+    border-top:1px solid var(--line);
+    padding:10px 14px;
+    display:flex;
+    gap:10px;
+    z-index:20;
+  }
+  .btn{ flex:1; padding:13px; border-radius:8px; border:none; font-size:14.5px; font-weight:700; }
+  .btn-primary{ background:var(--amber); color:#fff; }
+  .btn-secondary{ background:var(--green-dark); color:#fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Coastal Nursery Report</h1>
+  <p>Coconut Products Ltd — Nuwok / Ulaveo</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Report Details</h2>
+    <div class="row">
+      <div class="field">
+        <label>Month</label>
+        <select id="f-month">
+          <option>January</option><option>February</option><option>March</option>
+          <option>April</option><option>May</option><option>June</option>
+          <option selected>July</option><option>August</option><option>September</option>
+          <option>October</option><option>November</option><option>December</option>
+        </select>
+      </div>
+      <div class="field"><label>Year</label><input type="number" id="f-year" value="2026"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>A. Cocoa</h2>
+    <h3>Root Stock</h3>
+    <div class="scroll-x"><table class="grid" id="cocoa-root-table"></table></div>
+    <h3>Budded Stock</h3>
+    <div class="scroll-x"><table class="grid" id="cocoa-budded-table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>B. Balsa</h2>
+    <h3>Root Stock</h3>
+    <div class="scroll-x"><table class="grid" id="balsa-root-table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>C. Coconut</h2>
+    <h3>Shoot Stock</h3>
+    <div class="scroll-x"><table class="grid" id="coconut-shoot-table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>D. Kava</h2>
+    <h3>Root Stock</h3>
+    <div class="scroll-x"><table class="grid" id="kava-root-table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>E. Black Bean</h2>
+    <h3>Root Stock</h3>
+    <div class="scroll-x"><table class="grid" id="blackbean-root-table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Sign Off</h2>
+    <div class="row">
+      <div class="field"><label>Supervisor</label><input type="text" id="f-supervisor" placeholder="e.g. Mura. Sarigari"></div>
+      <div class="field"><label>Supervisor Sign (type name)</label><input type="text" id="f-supervisor-sign"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Manager</label><input type="text" id="f-manager" placeholder="e.g. George. Kautu"></div>
+      <div class="field"><label>Manager Sign (type name)</label><input type="text" id="f-manager-sign"></div>
+    </div>
+    <p class="hint">One PDF is generated covering all five sections, matching the original Coastal Nursery Report layout.</p>
+  </div>
+
+</div>
+
+<footer class="bar">
+  <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+  <button class="btn btn-primary" onclick="generatePDF()">Generate PDF</button>
+</footer>
+
+<script>
+const TABLES = {
+  "cocoa-root": {
+    title: "Cocoa — Root Stock",
+    items: ["Opening Stock","New Shoots","Ready to Budd","Culled/Dead","Seeds Sown","1 Month Old","2 Months Old","3 Months Old","Closing Stock"],
+  },
+  "cocoa-budded": {
+    title: "Cocoa — Budded Stock",
+    items: ["Opening Stock","Budded Stock","Success","Unsuccess","Ready to Plant","Transferred to Field","Re-Budd","1 Month Old","2 Months Old","3 Months Old","Closing Stock"],
+  },
+  "balsa-root": {
+    title: "Balsa — Root Stock",
+    items: ["Opening Stock","New Shoots","Ready to Plant","Transferred to Field","Culled/Dead","1 Month Old","2 Month Old","3 Month Old","Closing Stock"],
+  },
+  "coconut-shoot": {
+    title: "Coconut — Shoot Stock",
+    items: ["Opening Stock","New Shoots","Culled/Dead","Newly Established","Ready to Plant","Transferred to Field","1 Month Old","2 Month Old","3 Month Old","Closing Stock"],
+  },
+  "kava-root": {
+    title: "Kava — Root Stock",
+    items: ["Opening Stock","Ready to Plant","Culled/Dead","1 Month Old","2 Month Old","3 Month Old","Closing Stock"],
+  },
+  "blackbean-root": {
+    title: "Black Bean — Root Stock",
+    items: ["Opening Stock","Ready to Plant","Culled/Dead","1 Month Old","2 Month Old","3 Month Old","Closing Stock"],
+  },
+};
+
+function buildTable(key){
+  const cfg = TABLES[key];
+  const table = document.getElementById(`${key}-table`);
+  let html = `
+    <thead>
+      <tr><th style="width:36px;">No.</th><th>Particulars</th><th>Qty</th><th>Remarks</th></tr>
+    </thead>
+    <tbody>
+  `;
+  cfg.items.forEach((item, i)=>{
+    html += `
+      <tr>
+        <td>${i+1}</td>
+        <td class="particulars">${item}</td>
+        <td><input type="text" data-table="${key}" data-i="${i}" data-k="qty"></td>
+        <td><input type="text" data-table="${key}" data-i="${i}" data-k="remarks"></td>
+      </tr>
+    `;
+  });
+  html += "</tbody>";
+  table.innerHTML = html;
+}
+
+Object.keys(TABLES).forEach(buildTable);
+
+function val(sel){
+  const el = document.querySelector(sel);
+  return el ? el.value : "";
+}
+
+function collectTable(key){
+  const cfg = TABLES[key];
+  return cfg.items.map((item, i)=>{
+    const qty = val(`[data-table="${key}"][data-i="${i}"][data-k="qty"]`);
+    const remarks = val(`[data-table="${key}"][data-i="${i}"][data-k="remarks"]`);
+    return [i+1, item, qty || "—", remarks || ""];
+  });
+}
+
+function generatePDF(){
+  const month = document.getElementById("f-month").value;
+  const year = document.getElementById("f-year").value;
+  const supervisor = document.getElementById("f-supervisor").value;
+  const supervisorSign = document.getElementById("f-supervisor-sign").value;
+  const manager = document.getElementById("f-manager").value;
+  const managerSign = document.getElementById("f-manager-sign").value;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt", format:"a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginL = 34;
+  const marginR = 34;
+  let y = 28;
+
+  function ensureSpace(next){
+    if(y + next > pageH - 30){
+      doc.addPage();
+      y = 30;
+    }
+  }
+
+  // ---- Letterhead ----
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(15);
+  doc.setTextColor(43,65,39);
+  doc.text("COCONUT PRODUCTS LTD", marginL, y);
+  y += 14;
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(8);
+  doc.setTextColor(60,60,55);
+  doc.text("Head Office (Ulaveo), Tokua Road.  P.O. Box 94 Rabaul, ENBP.", marginL, y);
+  y += 10;
+  doc.text("Phone: (+675) 983 9310 / 983 9311   Email: admin@coconutproducts.com.pg", marginL, y);
+  y += 10;
+  doc.text("Other Locations include: Gunanur Balsa Mill and Toboi Copra Mill — A Division of WR Carpenter (PNG) Group of Companies", marginL, y);
+  y += 14;
+  doc.setDrawColor(201,138,44);
+  doc.setLineWidth(1.5);
+  doc.line(marginL, y, pageW - marginR, y);
+  y += 20;
+
+  doc.setTextColor(0,0,0);
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(12);
+  doc.text("COASTAL NURSERY REPORT (NUWOK/ULAVEO)", pageW/2, y, {align:"center"});
+  y += 18;
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(10);
+  doc.text(`Month: ${month}`, marginL, y);
+  doc.text(`Year: ${year}`, marginL + 150, y);
+  y += 18;
+
+  function sectionTitle(text){
+    ensureSpace(24);
+    doc.setFillColor(47,72,45);
+    doc.rect(marginL, y, pageW - marginL - marginR, 18, "F");
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9.5);
+    doc.setTextColor(255,255,255);
+    doc.text(text, marginL + 8, y + 13);
+    doc.setTextColor(0,0,0);
+    y += 24;
+  }
+
+  function renderTable(key){
+    sectionTitle(TABLES[key].title.toUpperCase());
+    doc.autoTable({
+      startY: y,
+      margin:{left:marginL,right:marginR},
+      styles:{ fontSize:9, cellPadding:5, halign:"center", lineColor:[180,180,170], lineWidth:0.4 },
+      headStyles:{ fillColor:[237,242,233], textColor:[43,65,39], fontStyle:"bold" },
+      head:[["No.","Particulars","Qty","Remarks"]],
+      body: collectTable(key),
+      columnStyles:{ 0:{cellWidth:28}, 1:{halign:"left",fontStyle:"bold"}, 2:{fontStyle:"bold",textColor:[179,38,30]}, 3:{halign:"left"} },
+    });
+    y = doc.lastAutoTable.finalY + 14;
+  }
+
+  ["cocoa-root","cocoa-budded"].forEach(renderTable);
+  ["balsa-root"].forEach(renderTable);
+  ["coconut-shoot"].forEach(renderTable);
+  ["kava-root"].forEach(renderTable);
+  ["blackbean-root"].forEach(renderTable);
+
+  ensureSpace(70);
+  y += 10;
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(10);
+  doc.text(`Supervisor: ${supervisor || "_______________________"}`, marginL, y);
+  y += 18;
+  doc.setFont("helvetica","normal");
+  doc.text(`Sign: ${supervisorSign || "_______________________"}`, marginL, y);
+  y += 26;
+  doc.setFont("helvetica","bold");
+  doc.text(`Manager: ${manager || "_______________________"}`, marginL, y);
+  y += 18;
+  doc.setFont("helvetica","normal");
+  doc.text(`Sign: ${managerSign || "_______________________"}`, marginL, y);
+
+  const fname = `Coastal_Nursery_Report_${month}_${year}.pdf`;
+  doc.save(fname);
+}
+
+function clearForm(){
+  if(!confirm("Clear all entered data?")) return;
+  document.querySelectorAll('table.grid input').forEach(i=>{ i.value = ""; });
+  document.getElementById("f-supervisor").value = "";
+  document.getElementById("f-supervisor-sign").value = "";
+  document.getElementById("f-manager").value = "";
+  document.getElementById("f-manager-sign").value = "";
+}
+
+// Warn before an accidental refresh, back button, or tab close wipes anything typed in.
+// This can't bring data back after a refresh actually happens — it just gives a chance to cancel first.
+let formTouched = false;
+document.addEventListener("input", ()=>{ formTouched = true; });
+document.addEventListener("change", ()=>{ formTouched = true; });
+window.addEventListener("beforeunload", (e)=>{
+  if(!formTouched) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
+if(typeof clearForm === "function"){
+  const _origClearForm = clearForm;
+  clearForm = function(){
+    _origClearForm();
+    formTouched = false;
+  };
+}
+</script>
+</body>
+</html>
